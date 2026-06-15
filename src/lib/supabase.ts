@@ -1,11 +1,13 @@
 import { createClient } from '@supabase/supabase-js';
-import { Person, Event, Project } from '../types';
+import { Person, Event, Project, ContactMessage } from '../types';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
 
 if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error('Missing Supabase environment variables. Check your .env file.');
+  throw new Error(
+    'Missing Supabase environment variables. Check your .env file.',
+  );
 }
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
@@ -86,33 +88,35 @@ export function rowToEvent(row: EventRow): Event {
 
 export function personToRow(p: Partial<Person>): Partial<MemberRow> {
   const row: Partial<MemberRow> = {};
-  if (p.fullName       !== undefined) row.full_name     = p.fullName;
-  if (p.role           !== undefined) row.role          = p.role;
-  if (p.committee      !== undefined) row.committee     = p.committee;
-  if (p.category       !== undefined) row.category      = p.category;
-  if (p.imageUrl       !== undefined) row.image_url     = p.imageUrl;
-  if (p.bio            !== undefined) row.bio           = p.bio;
-  if (p.displayOrder   !== undefined) row.display_order = p.displayOrder;
-  if (p.isActive       !== undefined) row.is_active     = p.isActive;
-  if (p.color          !== undefined) row.color         = p.color ?? null;
+  if (p.fullName !== undefined) row.full_name = p.fullName;
+  if (p.role !== undefined) row.role = p.role;
+  if (p.committee !== undefined) row.committee = p.committee;
+  if (p.category !== undefined) row.category = p.category;
+  if (p.imageUrl !== undefined) row.image_url = p.imageUrl;
+  if (p.bio !== undefined) row.bio = p.bio;
+  if (p.displayOrder !== undefined) row.display_order = p.displayOrder;
+  if (p.isActive !== undefined) row.is_active = p.isActive;
+  if (p.color !== undefined) row.color = p.color ?? null;
   return row;
 }
 
 export function eventToRow(e: Partial<Event>): Partial<EventRow> {
   const row: Partial<EventRow> = {};
-  if (e.title             !== undefined) row.title             = e.title;
-  if (e.date              !== undefined) row.date              = e.date;
-  if (e.time              !== undefined) row.time              = e.time;
-  if (e.shortDescription  !== undefined) row.short_description = e.shortDescription;
-  if (e.fullDescription   !== undefined) row.full_description  = e.fullDescription;
-  if (e.imageUrl          !== undefined) row.image_url         = e.imageUrl;
-  if (e.category          !== undefined) row.category          = e.category;
-  if (e.location          !== undefined) row.location          = e.location;
-  if (e.status            !== undefined) row.status            = e.status;
-  if (e.isFeatured        !== undefined) row.is_featured       = e.isFeatured;
-  if (e.registrationLink  !== undefined) row.registration_link = e.registrationLink;
-  if (e.displayOrder      !== undefined) row.display_order     = e.displayOrder;
-  if (e.color             !== undefined) row.color             = e.color ?? null;
+  if (e.title !== undefined) row.title = e.title;
+  if (e.date !== undefined) row.date = e.date;
+  if (e.time !== undefined) row.time = e.time;
+  if (e.shortDescription !== undefined)
+    row.short_description = e.shortDescription;
+  if (e.fullDescription !== undefined) row.full_description = e.fullDescription;
+  if (e.imageUrl !== undefined) row.image_url = e.imageUrl;
+  if (e.category !== undefined) row.category = e.category;
+  if (e.location !== undefined) row.location = e.location;
+  if (e.status !== undefined) row.status = e.status;
+  if (e.isFeatured !== undefined) row.is_featured = e.isFeatured;
+  if (e.registrationLink !== undefined)
+    row.registration_link = e.registrationLink;
+  if (e.displayOrder !== undefined) row.display_order = e.displayOrder;
+  if (e.color !== undefined) row.color = e.color ?? null;
   return row;
 }
 
@@ -160,10 +164,7 @@ export const membersApi = {
   },
 
   delete: async (id: string): Promise<void> => {
-    const { error } = await supabase
-      .from('members')
-      .delete()
-      .eq('id', id);
+    const { error } = await supabase.from('members').delete().eq('id', id);
     if (error) throw error;
   },
 };
@@ -212,10 +213,7 @@ export const eventsApi = {
   },
 
   delete: async (id: string): Promise<void> => {
-    const { error } = await supabase
-      .from('events')
-      .delete()
-      .eq('id', id);
+    const { error } = await supabase.from('events').delete().eq('id', id);
     if (error) throw error;
   },
 };
@@ -237,7 +235,7 @@ export type StorageBucket = 'members' | 'events';
 export async function uploadImage(
   bucket: StorageBucket,
   file: File,
-  folder = ''
+  folder = '',
 ): Promise<string> {
   const ext = file.name.split('.').pop();
   const fileName = `${folder ? folder + '/' : ''}${Date.now()}.${ext}`;
@@ -258,7 +256,7 @@ export async function uploadImage(
  */
 export async function deleteImage(
   bucket: StorageBucket,
-  publicUrl: string
+  publicUrl: string,
 ): Promise<void> {
   if (!publicUrl) return;
 
@@ -317,16 +315,16 @@ export function rowToProject(row: ProjectRow): Project {
 
 export function projectToRow(p: Partial<Project>): Partial<ProjectRow> {
   const row: Partial<ProjectRow> = {};
-  if (p.title        !== undefined) row.title         = p.title;
-  if (p.category     !== undefined) row.category      = p.category;
-  if (p.imageUrl     !== undefined) row.image_url     = p.imageUrl;
-  if (p.description  !== undefined) row.description   = p.description;
-  if (p.tags         !== undefined) row.tags          = p.tags;
-  if (p.link         !== undefined) row.link          = p.link;
-  if (p.github       !== undefined) row.github        = p.github;
-  if (p.isFeatured   !== undefined) row.is_featured   = p.isFeatured;
+  if (p.title !== undefined) row.title = p.title;
+  if (p.category !== undefined) row.category = p.category;
+  if (p.imageUrl !== undefined) row.image_url = p.imageUrl;
+  if (p.description !== undefined) row.description = p.description;
+  if (p.tags !== undefined) row.tags = p.tags;
+  if (p.link !== undefined) row.link = p.link;
+  if (p.github !== undefined) row.github = p.github;
+  if (p.isFeatured !== undefined) row.is_featured = p.isFeatured;
   if (p.displayOrder !== undefined) row.display_order = p.displayOrder;
-  if (p.color        !== undefined) row.color         = p.color ?? null;
+  if (p.color !== undefined) row.color = p.color ?? null;
   return row;
 }
 
@@ -374,10 +372,54 @@ export const projectsApi = {
   },
 
   delete: async (id: string): Promise<void> => {
-    const { error } = await supabase
-      .from('projects')
-      .delete()
-      .eq('id', id);
+    const { error } = await supabase.from('projects').delete().eq('id', id);
+    if (error) throw error;
+  },
+};
+
+// ─── Contact Messages ─────────────────────────────────────────────────────
+
+export interface ContactMessageRow {
+  id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  subject: string;
+  message: string;
+  is_read: boolean;
+  created_at: string;
+}
+
+export function rowToContactMessage(row: ContactMessageRow): ContactMessage {
+  return {
+    id: row.id,
+    firstName: row.first_name,
+    lastName: row.last_name,
+    email: row.email,
+    subject: row.subject,
+    message: row.message,
+    isRead: row.is_read,
+    createdAt: row.created_at,
+  };
+}
+
+export interface ContactFormData {
+  firstName: string;
+  lastName: string;
+  email: string;
+  subject: string;
+  message: string;
+}
+
+export const contactApi = {
+  submit: async (form: ContactFormData): Promise<void> => {
+    const { error } = await supabase.from('contact_messages').insert({
+      first_name: form.firstName,
+      last_name: form.lastName,
+      email: form.email,
+      subject: form.subject,
+      message: form.message,
+    });
     if (error) throw error;
   },
 };
