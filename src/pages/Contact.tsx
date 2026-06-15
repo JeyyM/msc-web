@@ -206,7 +206,7 @@ export default function Contact() {
                   <input
                     type="text"
                     id="lastName"
-                    value={formData.firstName}
+                    value={formData.lastName}
                     onChange={handleChange}
                     required
                     className="w-full px-5 py-4 rounded-xl border border-gray-200 focus:ring-2 focus:ring-[#00A4EF] focus:border-transparent outline-none transition-all bg-white/50 focus:bg-white shadow-sm"
@@ -225,7 +225,7 @@ export default function Contact() {
                 <input
                   type="email"
                   id="email"
-                  value={formData.firstName}
+                  value={formData.email}
                   onChange={handleChange}
                   required
                   className="w-full px-5 py-4 rounded-xl border border-gray-200 focus:ring-2 focus:ring-[#00A4EF] focus:border-transparent outline-none transition-all bg-white/50 focus:bg-white shadow-sm"
@@ -242,7 +242,7 @@ export default function Contact() {
                 </label>
                 <select
                   id="subject"
-                  value={formData.firstName}
+                  value={formData.subject}
                   onChange={handleChange}
                   className="w-full px-5 py-4 rounded-xl border border-gray-200 focus:ring-2 focus:ring-[#00A4EF] focus:border-transparent outline-none transition-all bg-white/50 focus:bg-white shadow-sm appearance-none"
                 >
