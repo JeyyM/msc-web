@@ -161,9 +161,14 @@ export default function Contact() {
                 Stay updated with our latest events, workshops, and
                 opportunities by joining our official Discord server.
               </p>
-              <button className="relative z-10 w-full py-4 rounded-xl bg-[#5865F2] text-white font-bold hover:bg-[#4752C4] transition-colors shadow-lg hover:shadow-xl text-lg">
+              <a
+                href="https://discord.gg/Dd5uRakv"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="relative z-10 w-full py-4 rounded-xl bg-[#5865F2] text-white font-bold hover:bg-[#4752C4] transition-colors shadow-lg hover:shadow-xl text-lg flex items-center justify-center"
+              >
                 Join Discord Server
-              </button>
+              </a>
             </div>
           </motion.div>
 
