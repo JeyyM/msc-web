@@ -16,7 +16,7 @@ export default function Footer() {
                 <div className="bg-[#FFB900]"></div>
               </div>
               <span className="font-display font-bold text-xl tracking-tight text-white">
-                DLSU <span className="text-[#00A4EF]">MSC</span>
+                DLSU <span className="text-[#007A53]">MSC</span>
               </span>
             </div>
             <p className="text-gray-400 text-sm leading-relaxed max-w-md mb-8">
@@ -79,4 +79,3 @@ export default function Footer() {
     </footer>
   );
 }
-
