@@ -4,11 +4,21 @@ import { Person, Event, Project } from '../types';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error('Missing Supabase environment variables. Check your .env file.');
-}
+const hasSupabaseConfig = Boolean(supabaseUrl && supabaseAnonKey);
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export const supabase = hasSupabaseConfig
+  ? createClient(supabaseUrl, supabaseAnonKey)
+  : null;
+
+function getSupabaseClient() {
+  if (!supabase) {
+    throw new Error(
+      'Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your .env file.',
+    );
+  }
+
+  return supabase;
+}
 
 // ─── Database row types (snake_case from Supabase) ───────────────────────────
 
@@ -120,7 +130,8 @@ export function eventToRow(e: Partial<Event>): Partial<EventRow> {
 
 export const membersApi = {
   getAll: async (): Promise<Person[]> => {
-    const { data, error } = await supabase
+    const client = getSupabaseClient();
+    const { data, error } = await client
       .from('members')
       .select('*')
       .order('display_order', { ascending: true });
@@ -129,7 +140,8 @@ export const membersApi = {
   },
 
   getById: async (id: string): Promise<Person> => {
-    const { data, error } = await supabase
+    const client = getSupabaseClient();
+    const { data, error } = await client
       .from('members')
       .select('*')
       .eq('id', id)
@@ -139,7 +151,8 @@ export const membersApi = {
   },
 
   create: async (person: Omit<Person, 'id'>): Promise<Person> => {
-    const { data, error } = await supabase
+    const client = getSupabaseClient();
+    const { data, error } = await client
       .from('members')
       .insert(personToRow(person))
       .select()
@@ -149,7 +162,8 @@ export const membersApi = {
   },
 
   update: async (id: string, person: Partial<Person>): Promise<Person> => {
-    const { data, error } = await supabase
+    const client = getSupabaseClient();
+    const { data, error } = await client
       .from('members')
       .update(personToRow(person))
       .eq('id', id)
@@ -160,10 +174,8 @@ export const membersApi = {
   },
 
   delete: async (id: string): Promise<void> => {
-    const { error } = await supabase
-      .from('members')
-      .delete()
-      .eq('id', id);
+    const client = getSupabaseClient();
+    const { error } = await client.from('members').delete().eq('id', id);
     if (error) throw error;
   },
 };
@@ -172,7 +184,8 @@ export const membersApi = {
 
 export const eventsApi = {
   getAll: async (): Promise<Event[]> => {
-    const { data, error } = await supabase
+    const client = getSupabaseClient();
+    const { data, error } = await client
       .from('events')
       .select('*')
       .order('display_order', { ascending: true });
@@ -181,7 +194,8 @@ export const eventsApi = {
   },
 
   getById: async (id: string): Promise<Event> => {
-    const { data, error } = await supabase
+    const client = getSupabaseClient();
+    const { data, error } = await client
       .from('events')
       .select('*')
       .eq('id', id)
@@ -191,7 +205,8 @@ export const eventsApi = {
   },
 
   create: async (event: Omit<Event, 'id'>): Promise<Event> => {
-    const { data, error } = await supabase
+    const client = getSupabaseClient();
+    const { data, error } = await client
       .from('events')
       .insert(eventToRow(event))
       .select()
@@ -201,7 +216,8 @@ export const eventsApi = {
   },
 
   update: async (id: string, event: Partial<Event>): Promise<Event> => {
-    const { data, error } = await supabase
+    const client = getSupabaseClient();
+    const { data, error } = await client
       .from('events')
       .update(eventToRow(event))
       .eq('id', id)
@@ -212,10 +228,8 @@ export const eventsApi = {
   },
 
   delete: async (id: string): Promise<void> => {
-    const { error } = await supabase
-      .from('events')
-      .delete()
-      .eq('id', id);
+    const client = getSupabaseClient();
+    const { error } = await client.from('events').delete().eq('id', id);
     if (error) throw error;
   },
 };
@@ -239,16 +253,17 @@ export async function uploadImage(
   file: File,
   folder = ''
 ): Promise<string> {
+  const client = getSupabaseClient();
   const ext = file.name.split('.').pop();
   const fileName = `${folder ? folder + '/' : ''}${Date.now()}.${ext}`;
 
-  const { error } = await supabase.storage
+  const { error } = await client.storage
     .from(bucket)
     .upload(fileName, file, { upsert: true, cacheControl: '3600' });
 
   if (error) throw error;
 
-  const { data } = supabase.storage.from(bucket).getPublicUrl(fileName);
+  const { data } = client.storage.from(bucket).getPublicUrl(fileName);
   return data.publicUrl;
 }
 
@@ -260,6 +275,7 @@ export async function deleteImage(
   bucket: StorageBucket,
   publicUrl: string
 ): Promise<void> {
+  const client = getSupabaseClient();
   if (!publicUrl) return;
 
   // Extract the path after "/public/<bucket>/"
@@ -268,7 +284,7 @@ export async function deleteImage(
   if (idx === -1) return; // not our CDN URL, skip
 
   const filePath = publicUrl.slice(idx + marker.length);
-  const { error } = await supabase.storage.from(bucket).remove([filePath]);
+  const { error } = await client.storage.from(bucket).remove([filePath]);
   if (error) throw error;
 }
 
@@ -277,7 +293,8 @@ export async function deleteImage(
  * Useful for displaying an already-stored image.
  */
 export function getPublicUrl(bucket: StorageBucket, filePath: string): string {
-  const { data } = supabase.storage.from(bucket).getPublicUrl(filePath);
+  const client = getSupabaseClient();
+  const { data } = client.storage.from(bucket).getPublicUrl(filePath);
   return data.publicUrl;
 }
 
@@ -334,7 +351,8 @@ export function projectToRow(p: Partial<Project>): Partial<ProjectRow> {
 
 export const projectsApi = {
   getAll: async (): Promise<Project[]> => {
-    const { data, error } = await supabase
+    const client = getSupabaseClient();
+    const { data, error } = await client
       .from('projects')
       .select('*')
       .order('display_order', { ascending: true });
@@ -343,7 +361,8 @@ export const projectsApi = {
   },
 
   getById: async (id: string): Promise<Project> => {
-    const { data, error } = await supabase
+    const client = getSupabaseClient();
+    const { data, error } = await client
       .from('projects')
       .select('*')
       .eq('id', id)
@@ -353,7 +372,8 @@ export const projectsApi = {
   },
 
   create: async (project: Omit<Project, 'id'>): Promise<Project> => {
-    const { data, error } = await supabase
+    const client = getSupabaseClient();
+    const { data, error } = await client
       .from('projects')
       .insert(projectToRow(project))
       .select()
@@ -363,7 +383,8 @@ export const projectsApi = {
   },
 
   update: async (id: string, project: Partial<Project>): Promise<Project> => {
-    const { data, error } = await supabase
+    const client = getSupabaseClient();
+    const { data, error } = await client
       .from('projects')
       .update(projectToRow(project))
       .eq('id', id)
@@ -374,10 +395,8 @@ export const projectsApi = {
   },
 
   delete: async (id: string): Promise<void> => {
-    const { error } = await supabase
-      .from('projects')
-      .delete()
-      .eq('id', id);
+    const client = getSupabaseClient();
+    const { error } = await client.from('projects').delete().eq('id', id);
     if (error) throw error;
   },
 };
