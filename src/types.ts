@@ -34,10 +34,21 @@ export interface Project {
   category: string;
   imageUrl: string;
   description: string;
-  tags: string[];          // stored as text[] in Postgres
+  tags: string[]; // stored as text[] in Postgres
   link: string;
   github: string;
-  isFeatured: boolean;     // true → sticky showcase card; false → bottom grid
+  isFeatured: boolean; // true → sticky showcase card; false → bottom grid
   displayOrder: number;
   color?: string;
+}
+
+export interface ContactMessage {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  subject: string;
+  message: string;
+  isRead: boolean;
+  createdAt: string;
 }
