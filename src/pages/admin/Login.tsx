@@ -1,43 +1,104 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect, type FormEvent } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { Eye, EyeOff, Lock, Mail, ArrowRight } from 'lucide-react';
+import {
+  supabase,
+  setAuthPersistence,
+  clearAllSupabaseAuthStorage,
+  clearSessionDeadline,
+  setSessionDeadlineFromNow,
+  migrateLegacySessionDeadline,
+  isSessionDeadlineExpired,
+} from '../../lib/supabase';
 
 export default function AdminLogin() {
   const [email, setEmail] = useState('admin@dlsu.edu.ph');
   const [password, setPassword] = useState('admin123');
+  const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
-  const handleLogin = async (e: React.FormEvent) => {
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (cancelled || !session) return;
+      migrateLegacySessionDeadline();
+      if (isSessionDeadlineExpired()) {
+        await supabase.auth.signOut();
+        clearSessionDeadline();
+        return;
+      }
+      const { data: adminProfile } = await supabase
+        .from('admin_profiles')
+        .select('id')
+        .eq('id', session.user.id)
+        .maybeSingle();
+      if (!cancelled && adminProfile) navigate('/admin', { replace: true });
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [navigate]);
+
+  const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setError('');
 
-    // Simulate API call
-    setTimeout(() => {
-      if (email === 'admin@dlsu.edu.ph' && password === 'admin123') {
+    try {
+      setAuthPersistence(rememberMe);
+      clearAllSupabaseAuthStorage();
+      clearSessionDeadline();
+
+      const { data, error: signInError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (signInError) throw signInError;
+
+      if (data.user) {
+        const { data: adminProfile, error: adminError } = await supabase
+          .from('admin_profiles')
+          .select('id')
+          .eq('id', data.user.id)
+          .maybeSingle();
+
+        if (adminError) throw adminError;
+
+        if (!adminProfile) {
+          await supabase.auth.signOut();
+          clearSessionDeadline();
+          setError('Access denied. This account does not have admin privileges.');
+          return;
+        }
+
+        setSessionDeadlineFromNow();
         navigate('/admin');
-      } else {
-        setError('Invalid email or password. Please try again.');
-        setIsLoading(false);
       }
-    }, 1500);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to sign in. Please check your credentials.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
     <div className="min-h-screen bg-[#F8F9FB] flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Animated Background Blobs */}
       <motion.div
         animate={{ scale: [1, 1.2, 1], rotate: [0, 90, 0] }}
-        transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+        transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
         className="absolute top-0 left-0 w-[600px] h-[600px] bg-[#00A4EF]/10 rounded-full blur-[100px] -translate-x-1/2 -translate-y-1/2 pointer-events-none"
       />
       <motion.div
         animate={{ scale: [1, 1.3, 1], rotate: [0, -90, 0] }}
-        transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
+        transition={{ duration: 25, repeat: Infinity, ease: 'linear' }}
         className="absolute bottom-0 right-0 w-[800px] h-[800px] bg-[#7FBA00]/10 rounded-full blur-[120px] translate-x-1/3 translate-y-1/3 pointer-events-none"
       />
 
@@ -50,10 +111,10 @@ export default function AdminLogin() {
         <div className="text-center mb-8">
           <div className="flex justify-center items-center gap-3 mb-6">
             <div className="w-10 h-10 grid grid-cols-2 gap-0.5">
-              <div className="bg-[#F25022] rounded-tl-sm"></div>
-              <div className="bg-[#7FBA00] rounded-tr-sm"></div>
-              <div className="bg-[#00A4EF] rounded-bl-sm"></div>
-              <div className="bg-[#FFB900] rounded-br-sm"></div>
+              <div className="bg-[#F25022] rounded-tl-sm" />
+              <div className="bg-[#7FBA00] rounded-tr-sm" />
+              <div className="bg-[#00A4EF] rounded-bl-sm" />
+              <div className="bg-[#FFB900] rounded-br-sm" />
             </div>
           </div>
           <h1 className="font-display text-3xl font-bold text-gray-900 mb-2">Admin Portal</h1>
@@ -80,10 +141,11 @@ export default function AdminLogin() {
                 </div>
                 <input
                   type="email"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-[#00A4EF] focus:border-transparent outline-none transition-all bg-white/50 focus:bg-white shadow-sm"
-                  placeholder="admin@dlsu.edu.ph"
+                  placeholder="you@dlsu.edu.ph"
                   required
                 />
               </div>
@@ -97,6 +159,7 @@ export default function AdminLogin() {
                 </div>
                 <input
                   type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full pl-11 pr-12 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-[#00A4EF] focus:border-transparent outline-none transition-all bg-white/50 focus:bg-white shadow-sm"
@@ -113,6 +176,16 @@ export default function AdminLogin() {
               </div>
             </div>
 
+            <label className="flex items-center gap-2 text-sm text-gray-600">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="h-4 w-4 rounded border-gray-300 text-[#00A4EF] focus:ring-[#00A4EF]"
+              />
+              Remember this device
+            </label>
+
             <button
               type="submit"
               disabled={isLoading}
@@ -128,6 +201,12 @@ export default function AdminLogin() {
             </button>
           </form>
         </div>
+
+        <p className="text-center mt-6">
+          <Link to="/" className="text-sm font-medium text-gray-500 hover:text-gray-900">
+            ← Back to site
+          </Link>
+        </p>
       </motion.div>
     </div>
   );

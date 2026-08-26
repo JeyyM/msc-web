@@ -2,6 +2,15 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { Linkedin, Mail, Github } from 'lucide-react';
 import { useMembers } from '../hooks/useSupabaseData';
+import { useFetchSingle } from '../hooks/useSupabase';
+import {
+  FALLBACK_OFFICERS,
+  mergeWithFallback,
+  type OfficersPage,
+} from '../lib/pageContent';
+import { committeeLabel, committeeMembersFor, coreMembersList, leaderCards, rowsByTier } from '../lib/officers';
+
+const CACHE_TTL = 5 * 60 * 1000;
 
 const COLORS = ['#00A4EF', '#7FBA00', '#FFB900', '#F25022'];
 const ROLE_COLORS = {
@@ -51,37 +60,28 @@ function getRoleColor(role: string, fallback: string) {
 
 export default function Officers() {
   const { members: rawMembers, loading, error } = useMembers();
-  const activeMembers = rawMembers.filter(m => m.isActive);
+  const { data: officersRow } = useFetchSingle<OfficersPage>('officers_page', CACHE_TTL);
+  const page = mergeWithFallback(officersRow, FALLBACK_OFFICERS);
 
-  // Only show active members, sorted by displayOrder (already from DB)
-  const officers = activeMembers
-    .map((m, idx) => ({
+  const leaders = leaderCards(rawMembers);
+  const coreMembers = coreMembersList(rawMembers);
+  const officerRows = rowsByTier(leaders).map((row) =>
+    row.map((m, idx) => ({
       id: m.id,
       name: m.fullName,
       role: m.role,
-      committee: m.committee,
+      committee: committeeLabel(m.committee, m.category),
       category: m.category,
       image: m.imageUrl,
       color: getRoleColor(m.role, m.color ?? COLORS[idx % COLORS.length]),
-      executives: activeMembers
-        .filter(member =>
-          member.id !== m.id &&
-          member.category === 'Member' &&
-          member.committee === m.committee
-        )
-        .sort((a, b) => a.fullName.localeCompare(b.fullName))
-        .map(member => ({
-          id: member.id,
-          name: member.fullName,
-          role: member.role,
-        })),
-    }));
-  const officerRows = [
-    { start: 0, officers: officers.slice(0, 3) },
-    { start: 3, officers: officers.slice(3, 7) },
-    { start: 7, officers: officers.slice(7, 10) },
-    { start: 10, officers: officers.slice(10) },
-  ].filter(row => row.officers.length > 0);
+      members: committeeMembersFor(m, rawMembers).map((member) => ({
+        id: member.id,
+        name: member.fullName,
+        role: member.role,
+      })),
+    })),
+  );
+  const officers = officerRows.flat();
 
   return (
     <div className="relative min-h-screen bg-white pt-32 pb-32 overflow-hidden">
@@ -124,10 +124,13 @@ export default function Officers() {
           className="text-center max-w-3xl mx-auto mb-24"
         >
           <h1 className="font-display text-5xl md:text-7xl font-bold text-gray-900 mb-6 tracking-tight">
-            Meet the <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00A4EF] to-[#FFB900]">Officers</span>
+            {page.heading_prefix}{' '}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00A4EF] to-[#FFB900]">
+              {page.heading_accent}
+            </span>
           </h1>
           <p className="text-xl text-gray-600 leading-relaxed font-light">
-            Meet the student leaders shaping a culture of innovation, collaboration, and growth at DLSU Microsoft Student Communities.
+            {page.subtitle}
           </p>
         </motion.div>
 
@@ -154,19 +157,28 @@ export default function Officers() {
 
         {!loading && !error && officers.length > 0 && (
           <div className="mx-auto flex max-w-7xl flex-col items-center gap-8">
-            {officerRows.map((row) => (
-              <div key={row.start} className="flex w-full flex-wrap justify-center gap-8">
-                {row.officers.map((officer, officerIdx) => {
-                  const idx = row.start + officerIdx;
-                  const showExecutives = idx >= 3 && idx < 10;
+            {officerRows.map((row, rowIndex) => {
+              const rowStart = officerRows.slice(0, rowIndex).reduce((sum, r) => sum + r.length, 0);
+              const isCommitteeHeadRow = row[0]?.category === 'Committee Head';
+              const nextRow = officerRows[rowIndex + 1];
+              const isLastExecBoardRow =
+                row[0]?.category === 'Executive Board' &&
+                (!nextRow || nextRow[0]?.category !== 'Executive Board');
 
-                  return (
+              return (
+                <React.Fragment key={row.map((officer) => officer.id).join('-')}>
+              <div
+                className={`flex w-full flex-wrap justify-center gap-8 ${
+                  isCommitteeHeadRow ? 'mt-10 pt-10 border-t border-gray-200/80 w-full' : ''
+                }`}
+              >
+            {row.map((officer, idx) => (
                     <motion.div
                       key={officer.id}
                       initial={{ opacity: 0, y: 50 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true, margin: "-50px" }}
-                      transition={{ delay: idx * 0.1, duration: 0.6 }}
+                      transition={{ delay: Math.min((rowStart + idx) * 0.08, 0.4), duration: 0.6 }}
                       className="w-full max-w-[18rem] sm:w-[calc(50%-1rem)] lg:w-[calc(25%-1.5rem)]"
                     >
                       <div className="mb-3 flex min-h-10 items-end justify-center text-center">
@@ -179,12 +191,16 @@ export default function Officers() {
                       </div>
 
                       <div className="group relative aspect-[3/4] overflow-hidden rounded-[2rem] shadow-xl shadow-gray-900/10">
-                        <img
-                          src={officer.image}
-                          alt={officer.name}
-                          className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                          referrerPolicy="no-referrer"
-                        />
+                        {officer.image ? (
+                          <img
+                            src={officer.image}
+                            alt={officer.name}
+                            className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                            referrerPolicy="no-referrer"
+                          />
+                        ) : (
+                          <div className="absolute inset-0 bg-gray-200" />
+                        )}
                         
                         {/* Gradient Overlay */}
                         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent opacity-85 group-hover:opacity-90 transition-opacity duration-500" />
@@ -219,8 +235,8 @@ export default function Officers() {
                         </div>
                       </div>
 
-                      {showExecutives && (
-                        <div className="mt-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+                      {officer.category === 'Committee Head' && (
+                      <div className="mt-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
                           <div className="mb-3 flex items-center gap-2">
                             <span
                               className="h-2.5 w-2.5 rounded-full"
@@ -231,12 +247,12 @@ export default function Officers() {
                             </h4>
                           </div>
 
-                          {officer.executives.length > 0 ? (
+                          {officer.members.length > 0 ? (
                             <ul className="space-y-3">
-                              {officer.executives.map(executive => (
-                                <li key={executive.id}>
-                                  <p className="text-sm font-bold leading-tight text-gray-900">{executive.name}</p>
-                                  <p className="mt-0.5 text-xs leading-snug text-gray-500">{executive.role}</p>
+                              {officer.members.map(member => (
+                                <li key={member.id}>
+                                  <p className="text-sm font-bold leading-tight text-gray-900">{member.name}</p>
+                                  <p className="mt-0.5 text-xs leading-snug text-gray-500">{member.role}</p>
                                 </li>
                               ))}
                             </ul>
@@ -246,10 +262,28 @@ export default function Officers() {
                         </div>
                       )}
                     </motion.div>
-                  );
-                })}
-              </div>
             ))}
+              </div>
+
+              {isLastExecBoardRow && coreMembers.length > 0 && (
+                <div className="w-full max-w-md rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+                  <div className="mb-3 flex items-center gap-2">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#F25022]" />
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500">Core members</h4>
+                  </div>
+                  <ul className="space-y-3">
+                    {coreMembers.map((member) => (
+                      <li key={member.id}>
+                        <p className="text-sm font-bold leading-tight text-gray-900">{member.fullName}</p>
+                        <p className="mt-0.5 text-xs leading-snug text-gray-500">{member.role}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+                </React.Fragment>
+              );
+            })}
           </div>
         )}
       </div>

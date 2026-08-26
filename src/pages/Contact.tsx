@@ -9,8 +9,22 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { contactApi } from '../lib/supabase';
+import { useSettings } from '../hooks/useSupabase';
+
+const CONTACT_FALLBACK = {
+  org_email: 'msc@dlsu.edu.ph',
+  org_phone: '+63 (2) 8524 4611',
+  org_address: 'De La Salle University\n2401 Taft Ave, Malate\nManila, 1004 Metro Manila',
+  discord_url: 'https://discord.gg/Dd5uRakv',
+};
 
 export default function Contact() {
+  const { settings } = useSettings();
+  const email = settings.org_email || CONTACT_FALLBACK.org_email;
+  const phone = settings.org_phone || CONTACT_FALLBACK.org_phone;
+  const address = settings.org_address || CONTACT_FALLBACK.org_address;
+  const discordUrl = settings.discord_url || CONTACT_FALLBACK.discord_url;
+
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -110,7 +124,7 @@ export default function Contact() {
                     <h3 className="text-xl font-bold text-gray-900 mb-1">
                       Email Us
                     </h3>
-                    <p className="text-gray-600 text-lg">msc@dlsu.edu.ph</p>
+                    <p className="text-gray-600 text-lg">{email}</p>
                     <p className="text-sm text-gray-500 mt-1">
                       We aim to respond within 24-48 hours.
                     </p>
@@ -125,12 +139,8 @@ export default function Contact() {
                     <h3 className="text-xl font-bold text-gray-900 mb-1">
                       Visit Us
                     </h3>
-                    <p className="text-gray-600 text-lg leading-relaxed">
-                      De La Salle University
-                      <br />
-                      2401 Taft Ave, Malate
-                      <br />
-                      Manila, 1004 Metro Manila
+                    <p className="text-gray-600 text-lg leading-relaxed whitespace-pre-line">
+                      {address}
                     </p>
                   </div>
                 </div>
@@ -143,7 +153,7 @@ export default function Contact() {
                     <h3 className="text-xl font-bold text-gray-900 mb-1">
                       Call Us
                     </h3>
-                    <p className="text-gray-600 text-lg">+63 (2) 8524 4611</p>
+                    <p className="text-gray-600 text-lg">{phone}</p>
                     <p className="text-sm text-gray-500 mt-1">
                       Mon-Fri from 8am to 5pm.
                     </p>
@@ -162,7 +172,7 @@ export default function Contact() {
                 opportunities by joining our official Discord server.
               </p>
               <a
-                href="https://discord.gg/Dd5uRakv"
+                href={discordUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="relative z-10 w-full py-4 rounded-xl bg-[#5865F2] text-white font-bold hover:bg-[#4752C4] transition-colors shadow-lg hover:shadow-xl text-lg flex items-center justify-center"

@@ -1,22 +1,29 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { membersApi, eventsApi, projectsApi } from '../lib/supabase';
 import { Person, Event, Project } from '../types';
-
-// ─── Members ─────────────────────────────────────────────────────────────────
 
 export function useMembers() {
   const [members, setMembers] = useState<Person[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    membersApi.getAll()
-      .then(setMembers)
-      .catch((err) => setError(err.message ?? 'Failed to load members'))
-      .finally(() => setLoading(false));
+  const refetch = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setMembers(await membersApi.getAll());
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to load members');
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  return { members, loading, error };
+  useEffect(() => {
+    void refetch();
+  }, [refetch]);
+
+  return { members, loading, error, refetch };
 }
 
 // ─── Events ──────────────────────────────────────────────────────────────────
@@ -26,29 +33,45 @@ export function useEvents() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    eventsApi.getAll()
-      .then(setEvents)
-      .catch((err) => setError(err.message ?? 'Failed to load events'))
-      .finally(() => setLoading(false));
+  const refetch = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setEvents(await eventsApi.getAll());
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to load events');
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  return { events, loading, error };
-}
+  useEffect(() => {
+    void refetch();
+  }, [refetch]);
 
-// ─── Projects ─────────────────────────────────────────────────────────────────
+  return { events, loading, error, refetch };
+}
 
 export function useProjects() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    projectsApi.getAll()
-      .then(setProjects)
-      .catch((err) => setError(err.message ?? 'Failed to load projects'))
-      .finally(() => setLoading(false));
+  const refetch = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setProjects(await projectsApi.getAll());
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to load projects');
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  return { projects, loading, error };
+  useEffect(() => {
+    void refetch();
+  }, [refetch]);
+
+  return { projects, loading, error, refetch };
 }

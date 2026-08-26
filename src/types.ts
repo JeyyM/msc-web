@@ -21,7 +21,7 @@ export interface Event {
   imageUrl: string;
   category: string;
   location: string;
-  status: 'Upcoming' | 'Past' | 'Hidden';
+  status: 'Upcoming' | 'Past';
   isFeatured: boolean;
   registrationLink: string;
   displayOrder: number;
@@ -32,12 +32,24 @@ export interface Project {
   id: string;
   title: string;
   category: string;
+  status: 'upcoming' | 'completed';
   imageUrl: string;
+  coverImageUrl: string;
   description: string;
-  tags: string[]; // stored as text[] in Postgres
+  excerpt: string;
+  contentJson: unknown;
+  tags: string[];
   link: string;
   github: string;
-  isFeatured: boolean; // true → sticky showcase card; false → bottom grid
+  author: string;
+  publishedAt: string;
+  dateDisplay: string;
+  timeDisplay: string;
+  location: string;
+  registrationLink: string;
+  completedDate: string;
+  isFeatured: boolean;
+  isVisible: boolean;
   displayOrder: number;
   color?: string;
 }
