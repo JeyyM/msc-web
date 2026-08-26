@@ -179,7 +179,7 @@ export default function Officers() {
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true, margin: "-50px" }}
                       transition={{ delay: Math.min((rowStart + idx) * 0.08, 0.4), duration: 0.6 }}
-                      className="w-full max-w-[18rem] sm:w-[calc(50%-1rem)] lg:w-[calc(25%-1.5rem)]"
+                      className="max-[512px]:w-[calc(50%-1rem)] max-[512px]:max-w-none w-full max-w-[18rem] sm:w-[calc(50%-1rem)] sm:max-w-none lg:w-[calc(25%-1.5rem)]"
                     >
                       <div className="mb-3 flex min-h-10 items-end justify-center text-center">
                         <h3

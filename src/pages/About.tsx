@@ -31,13 +31,13 @@ export default function About() {
   return (
     <div className="min-h-screen bg-white pt-32 pb-32">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24">
-          <div className="lg:sticky lg:top-32 h-fit">
+        <div className="about-layout">
+          <div className="about-intro lg:sticky lg:top-32 h-fit">
             <motion.h1
               initial={{ opacity: 0, x: -50 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8, ease: 'easeOut' }}
-              className="font-display text-6xl md:text-8xl font-bold tracking-tighter text-gray-900 mb-8 leading-[1.1]"
+              className="font-display text-4xl sm:text-5xl lg:text-6xl xl:text-8xl font-bold tracking-tighter text-gray-900 mb-4 lg:mb-8 leading-[1.1]"
             >
               {about.heading_prefix} <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00A4EF] to-[#7FBA00]">
@@ -48,45 +48,45 @@ export default function About() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className="text-xl md:text-2xl text-gray-600 leading-relaxed font-light max-w-lg"
+              className="text-base sm:text-lg lg:text-xl xl:text-2xl text-gray-600 leading-relaxed font-light max-w-lg"
             >
               {about.subtitle}
             </motion.p>
           </div>
 
-          <div className="space-y-32">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true, margin: '-100px' }}
-              transition={{ duration: 0.8 }}
-              className="relative rounded-[2.5rem] overflow-hidden shadow-2xl aspect-[4/3]"
-            >
-              <img
-                src={about.image_url}
-                alt="DLSU MSC"
-                className="w-full h-full object-cover"
-                referrerPolicy="no-referrer"
-              />
-              <div className="absolute inset-0 bg-gradient-to-tr from-[#00A4EF]/60 to-transparent mix-blend-multiply" />
-            </motion.div>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true, margin: '-100px' }}
+            transition={{ duration: 0.8 }}
+            className="about-image relative rounded-[2rem] lg:rounded-[2.5rem] overflow-hidden shadow-2xl aspect-video"
+          >
+            <img
+              src={about.image_url}
+              alt="DLSU MSC"
+              className="w-full h-full object-cover"
+              referrerPolicy="no-referrer"
+            />
+            <div className="absolute inset-0 bg-gradient-to-tr from-[#00A4EF]/60 to-transparent mix-blend-multiply" />
+          </motion.div>
 
-            <div className="space-y-16">
+          <div className="about-rest space-y-16 lg:space-y-32">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
               <motion.div
                 initial={{ opacity: 0, y: 50 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-100px' }}
-                className="bg-[#F8F9FB] p-10 md:p-16 rounded-[2.5rem] border border-gray-100"
+                className="h-full bg-[#F8F9FB] p-8 md:p-10 lg:p-16 rounded-[2.5rem] border border-gray-100"
               >
-                <div className="flex items-center gap-4 mb-8">
-                  <div className="w-16 h-16 rounded-2xl bg-white shadow-sm flex items-center justify-center">
-                    <Target className="w-8 h-8 text-[#00A4EF]" />
+                <div className="flex items-center gap-4 mb-6 lg:mb-8">
+                  <div className="w-14 h-14 lg:w-16 lg:h-16 rounded-2xl bg-white shadow-sm flex items-center justify-center shrink-0">
+                    <Target className="w-7 h-7 lg:w-8 lg:h-8 text-[#00A4EF]" />
                   </div>
-                  <h2 className="font-display text-4xl font-bold text-gray-900">
+                  <h2 className="font-display text-2xl md:text-3xl lg:text-4xl font-bold text-gray-900">
                     {about.mission_title}
                   </h2>
                 </div>
-                <p className="text-xl text-gray-600 leading-relaxed font-light">
+                <p className="text-base md:text-lg lg:text-xl text-gray-600 leading-relaxed font-light">
                   {about.mission_body}
                 </p>
               </motion.div>
@@ -95,19 +95,19 @@ export default function About() {
                 initial={{ opacity: 0, y: 50 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-100px' }}
-                className="bg-[#1F1F1F] text-white p-10 md:p-16 rounded-[2.5rem] shadow-2xl relative overflow-hidden"
+                className="h-full bg-[#1F1F1F] text-white p-8 md:p-10 lg:p-16 rounded-[2.5rem] shadow-2xl relative overflow-hidden"
               >
                 <div className="absolute top-0 right-0 w-64 h-64 bg-[#7FBA00]/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3" />
                 <div className="relative z-10">
-                  <div className="flex items-center gap-4 mb-8">
-                    <div className="w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/10">
-                      <Eye className="w-8 h-8 text-[#7FBA00]" />
+                  <div className="flex items-center gap-4 mb-6 lg:mb-8">
+                    <div className="w-14 h-14 lg:w-16 lg:h-16 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/10 shrink-0">
+                      <Eye className="w-7 h-7 lg:w-8 lg:h-8 text-[#7FBA00]" />
                     </div>
-                    <h2 className="font-display text-4xl font-bold text-white">
+                    <h2 className="font-display text-2xl md:text-3xl lg:text-4xl font-bold text-white">
                       {about.vision_title}
                     </h2>
                   </div>
-                  <p className="text-xl text-gray-300 leading-relaxed font-light">
+                  <p className="text-base md:text-lg lg:text-xl text-gray-300 leading-relaxed font-light">
                     {about.vision_body}
                   </p>
                 </div>
@@ -115,8 +115,10 @@ export default function About() {
             </div>
 
             <div>
-              <h2 className="font-display text-4xl font-bold text-gray-900 mb-12">Core Values</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-gray-900 mb-8 sm:mb-12">
+                Core Values
+              </h2>
+              <div className="grid grid-cols-2 max-[420px]:grid-cols-1 gap-3 sm:gap-6">
                 {values.map((value, idx) => {
                   const Icon = getPageIcon(value.icon_name);
                   const color = value.color || '#00A4EF';
@@ -127,18 +129,20 @@ export default function About() {
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
                       transition={{ delay: idx * 0.1 }}
-                      className="bg-white p-8 rounded-3xl border border-gray-100 hover:shadow-xl transition-all duration-300 group"
+                      className="bg-white p-4 sm:p-8 rounded-2xl sm:rounded-3xl border border-gray-100 hover:shadow-xl transition-all duration-300 group"
                     >
                       <div
-                        className="w-16 h-16 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300"
+                        className="w-10 h-10 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl flex items-center justify-center mb-3 sm:mb-6 group-hover:scale-110 transition-transform duration-300"
                         style={{ backgroundColor: hexWithAlpha(color) }}
                       >
-                        <Icon className="w-8 h-8" style={{ color }} />
+                        <Icon className="w-5 h-5 sm:w-8 sm:h-8" style={{ color }} />
                       </div>
-                      <h3 className="font-display text-2xl font-bold text-gray-900 mb-3">
+                      <h3 className="font-display text-base sm:text-2xl font-bold text-gray-900 mb-1.5 sm:mb-3">
                         {value.title}
                       </h3>
-                      <p className="text-gray-600 leading-relaxed">{value.description}</p>
+                      <p className="text-xs sm:text-base text-gray-600 leading-relaxed">
+                        {value.description}
+                      </p>
                     </motion.div>
                   );
                 })}

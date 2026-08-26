@@ -85,35 +85,35 @@ export default function Dashboard() {
         <p className="text-gray-500 mt-1">Manage content across the MSC website.</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-3 gap-3 sm:gap-6">
         {stats.map((stat, index) => (
           <motion.div
             key={stat.name}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.08 }}
-            className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow relative overflow-hidden group"
+            className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow relative overflow-hidden group"
           >
             <div
               className={`absolute top-0 right-0 w-32 h-32 ${stat.color}/10 rounded-full blur-3xl -mr-10 -mt-10 transition-transform group-hover:scale-150`}
             />
-            <div className="flex items-center justify-between mb-4 relative z-10">
-              <div className={`p-3 rounded-xl ${stat.color}/10`}>
-                <stat.icon className="w-6 h-6 text-gray-800" />
+            <div className="flex items-center justify-between mb-3 sm:mb-4 relative z-10">
+              <div className={`p-2 sm:p-3 rounded-xl ${stat.color}/10`}>
+                <stat.icon className="w-5 h-5 sm:w-6 sm:h-6 text-gray-800" />
               </div>
               <Link to={stat.link} className="text-gray-400 hover:text-gray-900 transition-colors">
-                <ArrowUpRight className="w-5 h-5" />
+                <ArrowUpRight className="w-4 h-4 sm:w-5 sm:h-5" />
               </Link>
             </div>
             <div className="relative z-10">
-              <h3 className="text-3xl font-bold text-gray-900 mb-1">{stat.value}</h3>
-              <p className="text-sm font-medium text-gray-500">{stat.name}</p>
+              <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">{stat.value}</h3>
+              <p className="text-xs sm:text-sm font-medium text-gray-500 leading-snug">{stat.name}</p>
             </div>
           </motion.div>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 min-[431px]:grid-cols-2 gap-3 sm:gap-5">
         {sections.map((s, i) => (
           <motion.div
             key={s.path}
@@ -123,7 +123,7 @@ export default function Dashboard() {
           >
             <Link
               to={s.path}
-              className="group block bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:shadow-md hover:border-[#00A4EF]/30 transition-all"
+              className="group block bg-white rounded-2xl border border-gray-100 p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-[#00A4EF]/30 transition-all"
             >
               <div className="flex items-start gap-4">
                 <div
@@ -132,10 +132,10 @@ export default function Dashboard() {
                   <s.icon className="text-white" size={20} />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-display font-bold text-gray-900 group-hover:text-[#00A4EF] transition-colors">
+                  <h3 className="font-display font-bold text-sm sm:text-base text-gray-900 group-hover:text-[#00A4EF] transition-colors">
                     {s.label}
                   </h3>
-                  <p className="text-sm text-gray-500 mt-0.5">{s.desc}</p>
+                  <p className="text-xs sm:text-sm text-gray-500 mt-0.5 leading-snug">{s.desc}</p>
                 </div>
                 <ArrowRight
                   size={18}

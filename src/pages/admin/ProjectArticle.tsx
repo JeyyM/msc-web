@@ -117,6 +117,7 @@ export default function AdminProjectArticle() {
         coverImageUrl: project.coverImageUrl || project.imageUrl,
         imageUrl: project.coverImageUrl || project.imageUrl,
         contentJson: normalizeTipTapDoc(project.contentJson),
+        isFeatured: project.status === 'completed' ? project.isFeatured : false,
       };
       if (isNew) {
         const created = await projectsApi.create(payload);
@@ -231,25 +232,44 @@ export default function AdminProjectArticle() {
           </div>
           <div>
             <label className="block text-sm font-bold text-gray-700 mb-2">Visibility on public site</label>
-            <label className="flex items-start gap-3 cursor-pointer rounded-xl border border-gray-200 p-4 bg-gray-50/80">
-              <input
-                type="checkbox"
-                checked={project.status === 'completed'}
-                onChange={(e) =>
-                  setProject({
-                    ...project,
-                    status: e.target.checked ? 'completed' : 'upcoming',
-                  })
-                }
-                className="mt-0.5 rounded border-gray-300 text-[#FFB900] focus:ring-[#FFB900]"
-              />
-              <span>
-                <span className="block text-sm font-semibold text-gray-900">Mark as completed</span>
-                <span className="block text-xs text-gray-500 mt-1">
-                  When checked, this appears on the Projects portfolio. When unchecked, it appears under Events as an upcoming activity.
+            <div className="space-y-3 rounded-xl border border-gray-200 p-4 bg-gray-50/80">
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={project.status === 'completed'}
+                  onChange={(e) =>
+                    setProject({
+                      ...project,
+                      status: e.target.checked ? 'completed' : 'upcoming',
+                      isFeatured: e.target.checked ? project.isFeatured : false,
+                    })
+                  }
+                  className="mt-0.5 rounded border-gray-300 text-[#FFB900] focus:ring-[#FFB900]"
+                />
+                <span>
+                  <span className="block text-sm font-semibold text-gray-900">Mark as completed</span>
+                  <span className="block text-xs text-gray-500 mt-1">
+                    When checked, this appears on the Projects portfolio. When unchecked, it appears under Events as an upcoming activity.
+                  </span>
                 </span>
-              </span>
-            </label>
+              </label>
+              {project.status === 'completed' && (
+                <label className="flex items-start gap-3 cursor-pointer pt-3 border-t border-gray-200">
+                  <input
+                    type="checkbox"
+                    checked={project.isFeatured}
+                    onChange={(e) => setProject({ ...project, isFeatured: e.target.checked })}
+                    className="mt-0.5 rounded border-gray-300 text-[#00A4EF] focus:ring-[#00A4EF]"
+                  />
+                  <span>
+                    <span className="block text-sm font-semibold text-gray-900">Featured project</span>
+                    <span className="block text-xs text-gray-500 mt-1">
+                      Shows this project in the large hero card at the top of the Projects page.
+                    </span>
+                  </span>
+                </label>
+              )}
+            </div>
           </div>
           <div>
             <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
@@ -423,14 +443,6 @@ export default function AdminProjectArticle() {
                 onChange={(e) => setProject({ ...project, isVisible: e.target.checked })}
               />
               <Eye size={16} /> Visible on public site
-            </label>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={project.isFeatured}
-                onChange={(e) => setProject({ ...project, isFeatured: e.target.checked })}
-              />
-              Featured
             </label>
           </div>
         </div>

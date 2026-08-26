@@ -2,9 +2,10 @@ import type { Project } from '../types';
 
 export const PROJECT_PAGE_SIZE = 10;
 
-export type ProjectSortKey = 'newest' | 'oldest' | 'az' | 'za';
+export type ProjectSortKey = 'order' | 'newest' | 'oldest' | 'az' | 'za';
 
 export const PROJECT_SORT_OPTIONS: { value: ProjectSortKey; label: string }[] = [
+  { value: 'order', label: 'Display order' },
   { value: 'newest', label: 'Newest first' },
   { value: 'oldest', label: 'Oldest first' },
   { value: 'az', label: 'Title A → Z' },
@@ -14,6 +15,8 @@ export const PROJECT_SORT_OPTIONS: { value: ProjectSortKey; label: string }[] = 
 export function sortProjects(list: Project[], key: ProjectSortKey): Project[] {
   return [...list].sort((a, b) => {
     switch (key) {
+      case 'order':
+        return a.displayOrder - b.displayOrder || a.title.localeCompare(b.title);
       case 'newest':
         return (
           new Date(b.publishedAt || 0).getTime() - new Date(a.publishedAt || 0).getTime()

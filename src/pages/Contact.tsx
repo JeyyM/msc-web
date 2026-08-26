@@ -103,13 +103,13 @@ export default function Contact() {
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-16">
           <motion.div
             initial={{ opacity: 0, x: -50 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
-            className="space-y-12"
+            className="space-y-12 order-2 md:order-1"
           >
             <div className="glass p-10 md:p-12 rounded-[2.5rem] shadow-xl border border-white/60">
               <h2 className="font-display text-3xl font-bold text-gray-900 mb-10">
@@ -187,7 +187,7 @@ export default function Contact() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
-            className="glass p-10 md:p-12 rounded-[2.5rem] shadow-xl border border-white/60 h-fit"
+            className="glass p-10 md:p-12 rounded-[2.5rem] shadow-xl border border-white/60 h-fit order-1 md:order-2"
           >
             <h2 className="font-display text-3xl font-bold text-gray-900 mb-8">
               Send us a Message
